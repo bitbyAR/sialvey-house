@@ -4,6 +4,7 @@ import '@fontsource-variable/fraunces';
 import '@fontsource/noto-nastaliq-urdu/400.css';
 import '@fontsource/noto-nastaliq-urdu/700.css';
 import './globals.css';
+import './theme.css';
 import { LangProvider } from '@/components/lang';
 import { ToastProvider } from '@/components/ui';
 import { getLang } from '@/lib/server/lang';

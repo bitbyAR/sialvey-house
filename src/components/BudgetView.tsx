@@ -4,6 +4,7 @@ import { useState, useTransition } from 'react';
 import { setBudgetAction } from '@/app/actions';
 import { sum } from '@/lib/format';
 import { categoryName, errorText } from '@/lib/i18n';
+import { categoryIcon } from '@/lib/icons';
 import type { BudgetRow, Category } from '@/lib/types';
 import { Money, useLang } from './lang';
 import { MonthPicker } from './MonthPicker';
@@ -35,7 +36,7 @@ function Row({ row, category, month }: { row: BudgetRow; category: Category; mon
   return (
     <li className={`budget-row ${over ? 'is-over' : ''}`} data-category={category.name_en}>
       <div className="budget-name">
-        <strong><bdi>{categoryName(category, lang)}</bdi></strong>
+        <strong><span className="cat-icon" aria-hidden="true">{categoryIcon(category)}</span><bdi>{categoryName(category, lang)}</bdi></strong>
         <span>{t.spent}: <Money value={row.spent} /></span>
         {row.budget > 0 ? (
           <span className={left < 0 ? 'warn-text' : ''}>

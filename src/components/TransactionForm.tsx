@@ -4,6 +4,7 @@ import { useState, useTransition } from 'react';
 import { addCategoryAction, addTransactionAction, updateTransactionAction } from '@/app/actions';
 import { dayName, todayISO } from '@/lib/format';
 import { categoryName, errorText } from '@/lib/i18n';
+import { categoryIcon } from '@/lib/icons';
 import type { Category, ErrorCode, Tx, TxType } from '@/lib/types';
 import { useLang } from './lang';
 import { useToast } from './ui';
@@ -81,11 +82,17 @@ export function TransactionForm({ type, categories, editing, onSaved }: {
       </label>
 
       <div className="field">
-        <label htmlFor={`category-${type}`}>{type === 'expense' ? t.category : t.source}</label>
-        <select id={`category-${type}`} value={categoryId} onChange={(e) => change(setCategoryId)(e.target.value)}>
-          <option value="">{t.choose}</option>
-          {options.map((c) => <option key={c.id} value={c.id}>{categoryName(c, lang)}</option>)}
-        </select>
+        <fieldset className="chips" id={`category-${type}`}>
+          <legend>{type === 'expense' ? t.category : t.source}</legend>
+          {options.map((c) => (
+            <label key={c.id} className="chip">
+              <input type="radio" name={`category-${type}`} value={c.id} checked={categoryId === c.id}
+                onChange={() => change(setCategoryId)(c.id)} />
+              <span className="chip-icon" aria-hidden="true">{categoryIcon(c)}</span>
+              <span>{categoryName(c, lang)}</span>
+            </label>
+          ))}
+        </fieldset>
         {newName === undefined ? (
           <button type="button" className="link-button" onClick={() => setNewName('')}>+ {t.newCategory}</button>
         ) : (

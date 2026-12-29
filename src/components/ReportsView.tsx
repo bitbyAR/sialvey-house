@@ -2,6 +2,7 @@
 
 import { formatDate, formatMonth, sum, todayISO } from '@/lib/format';
 import { categoryName, fill } from '@/lib/i18n';
+import { categoryIcon } from '@/lib/icons';
 import type { BudgetRow, Category, Tx } from '@/lib/types';
 import { Money, useLang } from './lang';
 import { MonthPicker } from './MonthPicker';
@@ -62,7 +63,7 @@ export function ReportsView({ current, previous, breakdown, budgets, txs, catego
           <div className="breakdown">
             {breakdown.map((b) => (
               <div className="compare-row" key={b.categoryId}>
-                <span><bdi>{name(b.categoryId)}</bdi> <small dir="ltr">{Math.round((b.amount / current.expense) * 100)}%</small></span>
+                <span><span className="cat-icon" aria-hidden="true">{categoryIcon(byId.get(b.categoryId))}</span><bdi>{name(b.categoryId)}</bdi> <small dir="ltr">{Math.round((b.amount / current.expense) * 100)}%</small></span>
                 <Bar value={b.amount} max={breakdown[0].amount} tone="expense" />
                 <Money value={b.amount} />
               </div>
