@@ -63,10 +63,10 @@ export function ConfirmDialog({ title, message, confirmLabel, busy, onConfirm, o
   );
 }
 
-export function PageHead({ title, children }: { title: string; children?: React.ReactNode }) {
+export function PageHead({ title, hint, children }: { title: string; hint?: string; children?: React.ReactNode }) {
   return (
     <header className="page-head">
-      <h1>{title}</h1>
+      <div><h1>{title}</h1>{hint && <p>{hint}</p>}</div>
       {children}
     </header>
   );

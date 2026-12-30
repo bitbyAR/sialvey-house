@@ -2,11 +2,11 @@
 
 import { useState, useTransition } from 'react';
 import { addCategoryAction, addTransactionAction, updateTransactionAction } from '@/app/actions';
-import { dayName, todayISO } from '@/lib/format';
-import { categoryName, errorText } from '@/lib/i18n';
-import { categoryIcon } from '@/lib/icons';
-import type { Category, ErrorCode, Tx, TxType } from '@/lib/types';
-import { useLang } from './lang';
+import { dayName, sum, todayISO } from '@/lib/format';
+import { categoryName, errorText, fill } from '@/lib/i18n';
+import type { BudgetRow, Category, ErrorCode, Tx, TxType } from '@/lib/types';
+import { CatIcon } from './CatIcon';
+import { Money, useLang } from './lang';
 import { useToast } from './ui';
 
 // randomUUID is missing on plain http (for example a phone on home Wi-Fi).
@@ -18,8 +18,9 @@ function newId(): string {
   return `${h.slice(0, 8)}-${h.slice(8, 12)}-${h.slice(12, 16)}-${h.slice(16, 20)}-${h.slice(20)}`;
 }
 
-export function TransactionForm({ type, categories, editing, onSaved }: {
+export function TransactionForm({ type, categories, editing, onSaved, budgets }: {
   type: TxType; categories: Category[]; editing?: Tx; onSaved?: (tx: { categoryId: string; date: string }) => void;
+  budgets?: BudgetRow[];
 }) {
   const { t, lang } = useLang();
   const toast = useToast();
@@ -35,6 +36,8 @@ export function TransactionForm({ type, categories, editing, onSaved }: {
 
   const options = [...categories, ...added.filter((a) => !categories.some((c) => c.id === a.id))]
     .filter((c) => c.type === type);
+  const limit = budgets?.find((b) => b.categoryId === categoryId && b.budget > 0);
+  const left = limit ? sum([limit.budget, -limit.spent]) : 0;
   // A changed form is a new record; an unchanged retry keeps its id.
   const change = <T,>(set: (v: T) => void) => (value: T) => { set(value); setClientId(''); setError(undefined); };
 
@@ -88,11 +91,18 @@ export function TransactionForm({ type, categories, editing, onSaved }: {
             <label key={c.id} className="chip">
               <input type="radio" name={`category-${type}`} value={c.id} checked={categoryId === c.id}
                 onChange={() => change(setCategoryId)(c.id)} />
-              <span className="chip-icon" aria-hidden="true">{categoryIcon(c)}</span>
+              <CatIcon category={c} />
               <span>{categoryName(c, lang)}</span>
             </label>
           ))}
         </fieldset>
+        {limit && (
+          <p className={`budget-note ${left < 0 ? 'over' : ''}`}>
+            {fill(left < 0 ? t.catBudgetOver : t.catBudgetLeft, { a: '§' }).split('§')[0]}
+            <Money value={Math.abs(left)} />
+            {fill(left < 0 ? t.catBudgetOver : t.catBudgetLeft, { a: '§' }).split('§')[1]}
+          </p>
+        )}
         {newName === undefined ? (
           <button type="button" className="link-button" onClick={() => setNewName('')}>+ {t.newCategory}</button>
         ) : (

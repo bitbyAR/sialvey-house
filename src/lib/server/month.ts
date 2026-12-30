@@ -9,13 +9,18 @@ export async function loadMonth(requested?: string) {
   const before = previousMonth(month);
   const [categories, txs, entries] = await Promise.all([
     getCategories(),
-    getTransactions({ from: monthStart(before), before: monthStart(addMonths(month, 1)) }),
+    getTransactions({ from: monthStart(addMonths(month, -5)), before: monthStart(addMonths(month, 1)) }),
     getBudgetEntries(),
   ]);
   const monthTxs = inMonth(txs, month);
   return {
     categories,
     txs: monthTxs,
+    series: [-5, -4, -3, -2, -1, 0].map((d) => {
+      const m = addMonths(month, d);
+      const { income, expense } = totals(inMonth(txs, m));
+      return { month: m, income, expense };
+    }),
     current: { month, ...totals(monthTxs) },
     previous: { month: before, ...totals(inMonth(txs, before)) },
     budgets: budgetRows(

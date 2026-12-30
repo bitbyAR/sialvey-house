@@ -35,9 +35,16 @@ export function LoginView() {
 
   return (
     <main className="login">
+      <aside className="login-brand">
+        <strong>{t.appName}</strong>
+        <p>{t.tagline}</p>
+        <ul><li>{t.feat1}</li><li>{t.feat2}</li><li>{t.feat3}</li></ul>
+      </aside>
       <form className="card form" onSubmit={submit}>
         <div className="brand"><strong>{t.appName}</strong><span>{t.tagline}</span></div>
-        <div className="seal" aria-hidden="true">🔐</div>
+        <div className="seal" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round"><path d="M6 11h12v9H6zM8.5 11V8a3.5 3.5 0 0 1 7 0v3M12 14.5v2" /></svg>
+        </div>
         <label className="field">
           <span>{t.pinTitle}</span>
           <input className="pin-input" type="password" inputMode="numeric" autoComplete="current-password"

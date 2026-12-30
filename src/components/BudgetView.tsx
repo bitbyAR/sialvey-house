@@ -4,8 +4,8 @@ import { useState, useTransition } from 'react';
 import { setBudgetAction } from '@/app/actions';
 import { sum } from '@/lib/format';
 import { categoryName, errorText } from '@/lib/i18n';
-import { categoryIcon } from '@/lib/icons';
 import type { BudgetRow, Category } from '@/lib/types';
+import { CatIcon } from './CatIcon';
 import { Money, useLang } from './lang';
 import { MonthPicker } from './MonthPicker';
 import { Bar } from './Summary';
@@ -36,7 +36,7 @@ function Row({ row, category, month }: { row: BudgetRow; category: Category; mon
   return (
     <li className={`budget-row ${over ? 'is-over' : ''}`} data-category={category.name_en}>
       <div className="budget-name">
-        <strong><span className="cat-icon" aria-hidden="true">{categoryIcon(category)}</span><bdi>{categoryName(category, lang)}</bdi></strong>
+        <strong><CatIcon category={category} /><bdi>{categoryName(category, lang)}</bdi></strong>
         <span>{t.spent}: <Money value={row.spent} /></span>
         {row.budget > 0 ? (
           <span className={left < 0 ? 'warn-text' : ''}>
@@ -62,17 +62,19 @@ export function BudgetView({ month, rows, categories }: {
   const { t } = useLang();
   const byId = new Map(categories.map((c) => [c.id, c]));
   const set = rows.filter((r) => r.budget > 0);
+  const budget = sum(set.map((r) => r.budget));
+  const spent = sum(set.map((r) => r.spent));
+  const left = sum([budget, -spent]);
   return (
     <>
-      <PageHead title={t.budget}><MonthPicker month={month} path="/budget" /></PageHead>
-      <section className="card">
-        <div className="budget-line">
-          <span>{t.monthlyBudget}: <strong className="big"><Money value={sum(set.map((r) => r.budget))} /></strong></span>
-          <span>{t.spent}: <Money value={sum(set.map((r) => r.spent))} /></span>
-        </div>
-        <p className="muted">{t.budgetHint}</p>
-      </section>
-      <ul className="card budget-list">
+      <PageHead title={t.budget} hint={t.hBudget}><MonthPicker month={month} path="/budget" /></PageHead>
+      <div className="kpis three">
+        <div className="kpi"><span>{t.monthlyBudget}</span><strong><Money value={budget} /></strong></div>
+        <div className="kpi expense"><span>{t.spent}</span><strong><Money value={spent} /></strong></div>
+        <div className={`kpi ${left < 0 ? 'expense' : 'income'}`}><span>{left < 0 ? t.overBy : t.remaining}</span><strong><Money value={Math.abs(left)} /></strong></div>
+      </div>
+      <p className="note">{t.budgetHint}</p>
+      <ul className="budget-grid">
         {rows.map((r) => (
           <Row key={`${month}-${r.categoryId}-${r.budget}`} row={r} category={byId.get(r.categoryId)!} month={month} />
         ))}

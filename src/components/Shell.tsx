@@ -2,7 +2,7 @@
 
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { logoutAction } from '@/app/actions';
 import { fill } from '@/lib/i18n';
 import { formatDate } from '@/lib/format';
@@ -16,6 +16,14 @@ export function Shell({ oldCount, cutoff, children }: {
   const { t, lang } = useLang();
   const path = usePathname();
   const [more, setMore] = useState(false);
+  const [offline, setOffline] = useState(false);
+  useEffect(() => {
+    const update = () => setOffline(!navigator.onLine);
+    update();
+    window.addEventListener('online', update);
+    window.addEventListener('offline', update);
+    return () => { window.removeEventListener('online', update); window.removeEventListener('offline', update); };
+  }, []);
   const items: { href: string; label: string; icon: IconName }[] = [
     { href: '/', label: t.dashboard, icon: 'dashboard' },
     { href: '/expense', label: t.addExpense, icon: 'expense' },
@@ -36,7 +44,15 @@ export function Shell({ oldCount, cutoff, children }: {
     <div className="shell">
       <aside className="sidebar no-print">
         <div className="brand"><strong>{t.appName}</strong><span>{t.tagline}</span></div>
-        <nav>{items.map((i) => link(i))}</nav>
+        <nav>
+          {([[t.gOverview, ['/', '/reports']], [t.gEntries, ['/expense', '/income', '/history']], [t.gManage, ['/budget', '/settings']]] as const)
+            .map(([group, hrefs]) => (
+              <div className="nav-group" key={group}>
+                <h2>{group}</h2>
+                {hrefs.map((h) => link(items.find((i) => i.href === h)!))}
+              </div>
+            ))}
+        </nav>
         <div className="sidebar-foot">
           <LanguageSwitch />
           <form action={logoutAction}><button className="btn ghost small">{t.logout}</button></form>
@@ -50,6 +66,7 @@ export function Shell({ oldCount, cutoff, children }: {
       </header>
 
       <main>
+        {offline && <div className="banner offline no-print" role="alert">⚠ {t.offline}</div>}
         {oldCount > 0 && (
           <div className="banner no-print" role="status">
             <span>{fill(t.oldBanner, { n: oldCount, date: formatDate(cutoff, lang) })}</span>
@@ -60,8 +77,10 @@ export function Shell({ oldCount, cutoff, children }: {
       </main>
 
       <nav className="tabbar no-print">
-        {more && <div className="more-menu">{items.slice(4).map((i) => link(i))}</div>}
-        {items.slice(0, 4).map((i) => link(i, 'tab'))}
+        {more && <div className="more-menu">{[4, 5, 6].map((i) => link(items[i]))}</div>}
+        {[0, 3].map((i) => link(items[i], 'tab'))}
+        {link(items[1], 'tab fab')}
+        {link(items[2], 'tab')}
         <button type="button" className="nav-link tab" aria-expanded={more} onClick={() => setMore(!more)}
           aria-current={items.slice(4).some((i) => i.href === path) ? 'page' : undefined}>
           <Icon name="more" /><span>{t.more}</span>

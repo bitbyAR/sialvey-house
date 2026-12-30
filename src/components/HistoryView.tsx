@@ -23,6 +23,7 @@ export function HistoryView({ txs, categories, currentMonth }: {
   const [editing, setEditing] = useState<Tx>();
   const [deleting, setDeleting] = useState<Tx>();
   const [busy, start] = useTransition();
+  const [showFilters, setShowFilters] = useState(false);
 
   const byId = new Map(categories.map((c) => [c.id, c]));
   const months = [...new Set([currentMonth, ...txs.map((x) => monthOf(x.date))])].sort().reverse();
@@ -35,6 +36,8 @@ export function HistoryView({ txs, categories, currentMonth }: {
         .some((v) => v?.toLowerCase().includes(needle)));
   });
   const groups = [...new Set(shown.map((x) => monthOf(x.date)))];
+
+  const found = totals(shown);
 
   function remove() {
     start(async () => {
@@ -51,8 +54,16 @@ export function HistoryView({ txs, categories, currentMonth }: {
 
   return (
     <>
-      <PageHead title={t.history} />
-      <section className="card filters">
+      <PageHead title={t.history} hint={t.hHistory} />
+      <div className="kpis">
+        <div className="kpi"><span>{t.records}</span><strong><bdi>{shown.length}</bdi></strong></div>
+        <div className="kpi income"><span>{t.income}</span><strong><Money value={found.income} /></strong></div>
+        <div className="kpi expense"><span>{t.expense}</span><strong><Money value={found.expense} /></strong></div>
+        <div className="kpi"><span>{t.net}</span><strong><Money value={found.balance} /></strong></div>
+      </div>
+      <button type="button" className="btn wide filter-toggle" aria-expanded={showFilters}
+        onClick={() => setShowFilters(!showFilters)}>{t.filters} {showFilters ? '▴' : '▾'}</button>
+      <section className={`card filters ${showFilters ? 'open' : ''}`}>
         <label className="field"><span>{t.month}</span>
           <select value={month} onChange={(e) => setMonth(e.target.value)}>
             <option value="">{t.allMonths}</option>
@@ -88,11 +99,7 @@ export function HistoryView({ txs, categories, currentMonth }: {
           <section className="card" key={m}>
             <div className="card-head">
               <h2>{formatMonth(m, lang)}</h2>
-              <div className="month-totals">
-                <span className="income">{t.income}: <Money value={sums.income} /></span>
-                <span className="expense">{t.expense}: <Money value={sums.expense} /></span>
-                <span>{t.balance}: <Money value={sums.balance} /></span>
-              </div>
+              <div className="month-totals"><span>{t.records}: <bdi>{rows.length}</bdi></span><span>{t.net}: <Money value={sums.balance} /></span></div>
             </div>
             <TxList txs={rows} categories={categories} onEdit={setEditing} onDelete={setDeleting} />
           </section>

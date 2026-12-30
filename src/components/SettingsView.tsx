@@ -120,22 +120,28 @@ export function SettingsView({ old, cutoff, categories }: { old: Tx[]; cutoff: s
   const { t } = useLang();
   return (
     <>
-      <PageHead title={t.settings} />
-      <section className="card"><h2>{t.language}</h2><LanguageSwitch /></section>
+      <PageHead title={t.settings} hint={t.hSettings} />
       <section className="card" id="old">
         <h2>{t.oldRecords}</h2>
         <OldRecords old={old} cutoff={cutoff} categories={categories} />
       </section>
-      <section className="card">
-        <h2>{t.backup}</h2>
-        <p className="muted">{t.backupHint}</p>
-        <div className="button-row">
-          <a className="btn" href="/api/export?kind=all" download>{t.allCsv}</a>
-          <a className="btn" href="/api/export?kind=backup" download>{t.fullBackup}</a>
+      <div className="settings-grid">
+        <section className="card">
+          <h2>{t.changePin}</h2><PinForm />
+        </section>
+        <div>
+          <section className="card"><h2>{t.language}</h2><LanguageSwitch /></section>
+          <section className="card">
+            <h2>{t.backup}</h2>
+            <p className="muted">{t.backupHint}</p>
+            <div className="button-row">
+              <a className="btn" href="/api/export?kind=all" download>{t.allCsv}</a>
+              <a className="btn" href="/api/export?kind=backup" download>{t.fullBackup}</a>
+            </div>
+          </section>
+          <section className="card"><h2>{t.about}</h2><p><strong>{t.appName}</strong> 1.0</p><p className="muted">{t.aboutText}</p><p>{t.addHome}</p></section>
         </div>
-      </section>
-      <section className="card narrow-form"><h2>{t.changePin}</h2><PinForm /></section>
-      <section className="card"><h2>{t.about}</h2><p><strong>{t.appName}</strong> 1.0</p><p className="muted">{t.aboutText}</p></section>
+      </div>
     </>
   );
 }
